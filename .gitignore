@@ -1,0 +1,12 @@
+# macOS & Python
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+
+# Local private configuration (e.g. personal Google Sheet link)
+config.local.js
+
+# Superseded draft scripts kept locally
+scripts/build_google_sheet.py
+scripts/upgrade_google_sheet.py

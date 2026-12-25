@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公有领域视觉档案库 · Public Domain Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead" id="masthead">
+    <div class="masthead-top">
+      <div class="brand-group">
+        <a href="#all" class="brand" id="brandReset">公有领域视觉档案库</a>
+        <a class="brand-en" href="https://pdimagearchive.org/" target="_blank" rel="noopener noreferrer">灵感源自 <em>pdimagearchive.org</em></a>
+        <span class="brand-meta" id="archiveSummary">200 件馆藏</span>
+      </div>
+
+      <div class="masthead-actions">
+        <button type="button" class="text-toggle" id="boardToggle" aria-pressed="false">
+          <span>我的看板</span><span class="tab-count" id="boardCount">0</span>
+        </button>
+
+        <button type="button" class="text-toggle" id="themeToggle" aria-pressed="false">暗室</button>
+
+        <a
+          class="sheet-link"
+          id="sheetLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+        >在线表格 ↗</a>
+
+        <button type="button" class="collapse-btn" id="collapseToggle" aria-expanded="true" hidden>
+          <span class="collapse-label" id="collapseLabel">展开筛选</span>
+          <svg class="chevron-svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-collapsible" id="headerCollapsible">
+      <div class="color-rail-wrap">
+        <div class="color-rail" role="tablist" aria-label="按色系筛选" id="colorRail"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="搜标题、作者或色值"
+              aria-label="搜索作品"
+            >
+            <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索" hidden>×</button>
+          </div>
+
+          <span class="or-divider" aria-hidden="true">或</span>
+
+          <div class="filter-controls" id="filterControls">
+            <div class="cselect" data-key="tone" data-default="全部色调"></div>
+            <div class="cselect" data-key="motif" data-default="全部主题"></div>
+            <div class="cselect" data-key="era" data-default="全部年代"></div>
+            <div class="cselect" data-key="museum" data-default="全部博物馆"></div>
+            <div class="cselect" data-key="orient" data-default="全部构图"></div>
+            <div class="cselect" data-key="sort" data-default="按色谱排列" data-no-all="true"></div>
+            <button type="button" class="plain-btn" id="clearFilters" hidden>重置</button>
+          </div>
+        </div>
+
+        <div class="view-controls">
+          <span class="result-count" id="resultCount">200 件</span>
+          <div class="segmented" role="group" aria-label="浏览视图">
+            <button type="button" class="seg-btn is-active" data-view="catalogue" aria-pressed="true">目录</button>
+            <button type="button" class="seg-btn" data-view="infinite" aria-pressed="false">无界</button>
+            <button type="button" class="seg-btn" data-view="shuffle" aria-pressed="false">漫游</button>
+            <button type="button" class="seg-btn" data-view="plates" aria-pressed="false">展板</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <button type="button" class="floating-return" id="floatingReturn" hidden>← 返回目录视图</button>
+
+  <main class="canvas" id="mainCanvas">
+    <div class="active-banner" id="activeBanner" hidden>
+      <span class="active-banner-text" id="activeBannerText"></span>
+      <div class="active-banner-actions">
+        <button type="button" class="plain-btn" id="exportBoardBtn" hidden>导出看板 CSV</button>
+        <button type="button" class="plain-btn" id="exitBannerBtn">返回全部</button>
+      </div>
+    </div>
+
+    <!-- Shuffle Triptych View -->
+    <section class="shuffle-stage" id="shuffleStage" hidden aria-label="三联随机漫游">
+      <div class="shuffle-triptych" id="shuffleTriptych"></div>
+      <div class="shuffle-actions">
+        <button type="button" class="shuffle-btn" id="reshuffleBtn">换一组</button>
+      </div>
+      <p class="shuffle-hint">每次随机呈献三件公有领域作品，点击任意画作查看完整色板与原图</p>
+    </section>
+
+    <!-- Exhibition Color-Wall Plates View -->
+    <section class="plates-section" id="platesSection" hidden aria-label="策划色墙展板"></section>
+
+    <!-- Catalogue Mat Grid / Infinite / Color-Wall -->
+    <section class="gallery gallery--catalogue" id="gallery" aria-label="作品画廊"></section>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <p id="emptyMessage">当前筛选条件下没有找到匹配的作品。</p>
+      <button type="button" class="plain-btn" id="emptyResetBtn">显示全部作品</button>
+    </div>
+  </main>
+
+  <footer class="archive-footer" id="archiveFooter">
+    <p>本地仅保存轻量预览缩略图与策展色墙海报（CC0 公有领域）。所有中文译名均附英文原名对照，确保不曲解馆藏本意。</p>
+    <p id="footerMeta"></p>
+  </footer>
+
+  <!-- 2:1 Asymmetric Detail Dialog -->
+  <dialog class="detail-dialog" id="detailDialog" aria-label="作品详情">
+    <div class="detail-topbar">
+      <span class="detail-topbar-id" id="detailMetaTop"></span>
+      <button type="button" class="dialog-close" id="dialogClose" aria-label="关闭详情">关闭</button>
+    </div>
+    <div class="detail-shell">
+      <div class="detail-left">
+        <div class="detail-mat">
+          <button type="button" class="nav-arrow nav-prev" id="navPrev" aria-label="上一件作品">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <img id="detailImage" alt="" loading="eager">
+          <button type="button" class="nav-arrow nav-next" id="navNext" aria-label="下一件作品">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="related-block">
+          <div class="related-heading">相似配色参考</div>
+          <div class="related-strip" id="detailRelated"></div>
+        </div>
+      </div>
+
+      <aside class="detail-sidebar">
+        <h2 class="detail-title" id="detailTitleZh"></h2>
+        <p class="detail-title-en" id="detailTitleEn"></p>
+
+        <dl class="detail-meta-list" id="detailSpecs"></dl>
+
+        <div class="palette-section">
+          <div class="palette-head">
+            <span>提取色板（点击复制 HEX）</span>
+            <span class="palette-family" id="detailColorFamily"></span>
+          </div>
+          <div class="palette-grid" id="detailPalette"></div>
+        </div>
+
+        <div class="detail-links">
+          <a id="detailHighRes" class="primary-cta" href="#" target="_blank" rel="noopener noreferrer">打开高清原图 ↗</a>
+          <a id="detailMuseumPage" class="secondary-cta" href="#" target="_blank" rel="noopener noreferrer">博物馆藏品页 ↗</a>
+        </div>
+
+        <div class="detail-board-actions">
+          <button type="button" class="secondary-cta" id="detailPinBtn">加入我的看板</button>
+          <button type="button" class="secondary-cta" id="detailSimilarBtn">画廊找相似色</button>
+        </div>
+
+        <div class="note-section">
+          <label for="detailNote" class="meta-label">灵感笔记（自动保存在本地浏览器）</label>
+          <textarea id="detailNote" class="note-input" rows="2" placeholder="记下喜欢的构图、配色比例或灵感联想..."></textarea>
+        </div>
+      </aside>
+    </div>
+  </dialog>
+
+  <!-- Exhibition Poster Dialog -->
+  <dialog class="poster-dialog" id="posterDialog" aria-label="展板海报大图">
+    <div class="poster-head">
+      <div class="poster-head-text">
+        <strong class="poster-title" id="posterTitle"></strong>
+        <span class="poster-desc" id="posterDesc"></span>
+      </div>
+      <div class="poster-actions">
+        <a id="posterDownload" class="plain-btn" href="#" download>下载海报 JPG</a>
+        <button type="button" class="plain-btn" id="posterFilterBtn">浏览这组色墙</button>
+        <button type="button" class="plain-btn" id="posterClose">关闭</button>
+      </div>
+    </div>
+    <div class="poster-stage">
+      <img id="posterImg" alt="">
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/artworks.js"></script>
+  <script src="config.js"></script>
+  <script>
+    if (["localhost", "127.0.0.1", ""].includes(location.hostname)) {
+      document.write('<script src="config.local.js"><\/script>');
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
